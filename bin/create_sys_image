@@ -1,4 +1,6 @@
 #!/bin/bash -eu
+# (the flags in the shebang are ignored when run as "bash create_sys_image")
+set -eu
 
 julia_version=""
 _yes_to_all=false
@@ -14,6 +16,8 @@ while [[ $# -gt 0 ]]; do
             julia_version="$2"
             shift 2
             ;;
+        # The -y/--yes option is not used by this script, but it must be accepted for
+        # compatibility reasons: other scripts and tools call it with this option.
         -y|--yes)
             _yes_to_all=true
             shift
@@ -38,9 +42,8 @@ else
     JULIA_CMD="julia"
 fi
 
-if [[ $(basename $(pwd)) == "bin" ]]; then
-    cd ..
-fi
+# Always work in the repository root, independent of the current directory
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 # Check the memory and choose the number of image threads; the rules are documented in
 # docs/sysimage.md. This runs before anything else, so that a machine with too little memory
@@ -120,21 +123,36 @@ if ! command -v julia &> /dev/null; then
     exit 1
 fi
 
+_version_requested="$julia_version"
 julia_version=$($JULIA_CMD --version | awk '{print($3)}')
 julia_major=${julia_version:0:3}
 if [[ $julia_major == "1.1" ]]; then
     julia_major=${julia_version:0:4} 
 fi
 
-# if the current julia version is not supported, install Julia 1.12
+# If the Julia version is not supported, fail when the user requested it explicitly with
+# --version; otherwise install Julia 1.12 and use it for this build. The global juliaup default
+# is not changed, and julia_major always matches the Julia that builds the image.
 if [[ $julia_major == "1.12" ]] || [[ $julia_major == "1.13" ]]; then
     echo "Supported Julia version found!"
 elif [[ $julia_major == "1.14" ]]; then
     echo "Julia 1.14 is supported experimentally!"
+elif [[ -n "$_version_requested" ]]; then
+    echo "Error: Julia $julia_version (requested with --version) is not supported. Use 1.12, 1.13 or 1.14." >&2
+    exit 1
 else
     echo "The current Julia version is not supported, installing Julia 1.12!"
     juliaup add 1.12
-    juliaup default 1.12
+    JULIA_CMD="julia +1.12"
+    julia_version=$($JULIA_CMD --version | awk '{print($3)}')
+    julia_major=${julia_version:0:4}
+fi
+
+# On Linux, suppress known-harmless Julia extension loading warnings (e.g. DistributionsTestExt).
+# The error spans multiple lines (┌ Error: ... │ ... └ @ Base), so use sed range deletion.
+# This covers all Julia commands below; -u avoids buffering, so the output keeps its order.
+if [[ "$(uname -s)" == "Linux" ]]; then
+    exec 2> >(sed -u '/Error during loading of extension FilePathsURIsExt of FilePaths/,/^└/d' >&2)
 fi
 
 # create a logfile for the sysimage creation process
@@ -148,7 +166,7 @@ if test -f $SOFILE; then
     mv $SOFILE $SOFILE.bak
 fi
 mv kps-image_tmp.so $SOFILE
-$JULIA_CMD --startup-file=no  --project -e "using Pkg; Pkg.precompile(); Pkg.resolve()"
+$JULIA_CMD --startup-file=no  --project -e "using Pkg; Pkg.resolve(); Pkg.precompile()"
 $JULIA_CMD --project -J bin/kps-image-${julia_major}.so -e "using KiteUtils, KiteControllers"
 $JULIA_CMD --project=test -J bin/kps-image-${julia_major}.so -e "using MakieControlPlots, NativeFileDialog"
 $JULIA_CMD --project -J bin/kps-image-${julia_major}.so -e "using Pkg; Pkg.instantiate()"
@@ -169,9 +187,4 @@ if Base.identify_package("KaimonGate") !== nothing
     Base.require(Base.PkgId(Base.UUID("9abbd945-dff8-562f-b5e8-e1ebf5ef1b79"), "Profile"))
 end'
 
-# On Linux, suppress known-harmless Julia extension loading warnings (e.g. DistributionsTestExt).
-# The error spans multiple lines (┌ Error: ... │ ... └ @ Base), so use sed range deletion.
-if [[ "$(uname -s)" == "Linux" ]]; then
-    exec 2> >(sed '/Error during loading of extension FilePathsURIsExt of FilePaths/,/^└/d' >&2)
-fi
 $JULIA_CMD --project=docs -J bin/kps-image-${julia_major}.so -e "using LiveServer, Documenter, Pkg; Pkg.instantiate()"
