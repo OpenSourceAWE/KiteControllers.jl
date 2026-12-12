@@ -22,6 +22,7 @@ julia --project -t auto -J "bin/kps-image-${julia_major}.so" \
 # 1.12.7         : 24:40
 # 1.13.3         : 21:50
 # 1.13.4         : 18:06
+# 1.13.5         : 18:15
 # 1.14+opt-alpha2: 16:15
 # 1.14+opt-beta1 : 12:59
 # 1.14+opt-beta2 : 11:57
