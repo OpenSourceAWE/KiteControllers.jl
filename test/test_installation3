@@ -26,6 +26,7 @@ julia --project -t auto -J "bin/kps-image-${julia_major}.so" \
 # 1.14+opt-alpha2: 16:15
 # 1.14+opt-beta1 : 12:59
 # 1.14+opt-beta2 : 11:57
+# 1-14+opt-rc1   : 11:16
 
 # Laptop Ryzen 7840U
 # 1.13.3         : 23:19
