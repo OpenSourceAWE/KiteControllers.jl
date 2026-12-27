@@ -12,6 +12,7 @@
 
 ### Fixed
 - `bin/install -i` did not find a supported Julia version that belongs to a juliaup channel with another name, e.g. `release` or `1.14+opt`, and offered to install the pre-release Julia 1.14; it now offers the newest released version
+- `bin/update_default_manifests` stopped with "no Julia 1.14 on this machine" if Julia 1.14 is only installed as juliaup channel `1.14+opt`; it now uses `<version>+opt` if there is no channel `<version>`
 - the unit damping and the unit spring constant of the tether in the four `data/settings*.yaml` files were ignored, because the keys still had the old names `damping` and `c_spring`; the default values of KiteUtils, which are the same, were used instead. The keys are now `axial_damping` and `axial_stiffness`. Rename them in your own copies of these files, too, otherwise changes of these values have no effect
 
 ## KiteControllers v0.4.2 - 2026-10-24
