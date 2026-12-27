@@ -19,6 +19,11 @@ jobs:
     timeout-minutes: 40
     # Julia 1.14 is supported experimentally; its failures don't fail the workflow
     continue-on-error: ${{ matrix.experimental }}
+    env:
+      # The runners have different processors, and code compiled for one of them may be rejected on
+      # another. Compile the packages for a processor that all of them support, so that the cached
+      # code can be reused; `cpu=common` in the cache names keeps older caches out
+      JULIA_CPU_TARGET: haswell,-rdrnd
     strategy:
       fail-fast: false
       matrix:
@@ -44,6 +49,9 @@ jobs:
           version: ${{ matrix.version }}
           arch: ${{ matrix.arch }}
           include-all-prereleases: ${{ matrix.experimental }}
+      - name: Show the processor
+        shell: bash
+        run: julia -e 'println(Sys.cpu_info()[1].model, ", ", Sys.CPU_NAME, ", target ", ENV["JULIA_CPU_TARGET"])'
       - name: Remove plotting packages (Linux)
         if: runner.os == 'Linux'
         run: sed -i '/KiteViewers\|KitePlots\|NativeFileDialog\|Joysticks\|MakieControlPlots\|PyPlot/d' test/Project.toml
@@ -54,7 +62,7 @@ jobs:
         run: (Get-Content test\Project.toml) -notmatch 'KiteViewers|KitePlots|NativeFileDialog|Joysticks|MakieControlPlots|PyPlot' | Set-Content test\Project.toml
       - uses: julia-actions/cache@v3
         with:
-          cache-name: ${{ hashFiles('**/Manifest-v*.toml') }}
+          cache-name: julia-cache;workflow=${{ github.workflow }};job=${{ github.job }};cpu=common
       - uses: julia-actions/julia-buildpkg@v1
       - uses: julia-actions/julia-runtest@v1
       - uses: julia-actions/julia-processcoverage@v1
