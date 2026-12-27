@@ -21,7 +21,7 @@ KiteControllers = {path = "../.."}
 KitePlots = {path = "../../lib/KitePlots"}
 
 [compat]
-KiteModels = "0.13.2"
+KiteModels = "0.14"
 KiteViewers = "0.7"
 LaTeXStrings = "1.4"
 MATLAB = "0.10"

@@ -17,7 +17,7 @@ drum, friction and brake. It is a starting point for your own Matlab winch model
 - Matlab R2020b or newer, with a license that allows starting the Matlab engine. Matlab Coder is
   not needed. Octave is not supported.
 - On Linux, `csh` (the Matlab engine is started with it).
-- WinchModels.jl 0.3.13 and KiteModels.jl 0.13.2 or newer, which support the `MatlabMachine`;
+- WinchModels.jl 0.3.13 and KiteModels.jl 0.14 or newer, which support the `MatlabMachine`;
   `Pkg.instantiate()` installs them (see Setup).
 
 ## Setup

@@ -4,10 +4,14 @@
 ### Added
 - experimental support for Julia 1.14 (compat bounds, default manifest, `bin/create_sys_image` and a CI job on Linux that may fail without failing the workflow)
 
+### Changed
+- the examples and tests need KiteModels 0.14, and the default manifests are updated to the latest package versions. In four flights of 1000 s each, the average reel-out power changed by less than 0.1 %
+
 ### Removed
 - support for Julia 1.12 (compat bounds, default manifest, `bin/create_sys_image`, `bin/autopilot` and the CI jobs); Julia 1.13 or newer is required
 
 ### Fixed
+- `bin/install -i` did not find a supported Julia version that belongs to a juliaup channel with another name, e.g. `release` or `1.14+opt`, and offered to install the pre-release Julia 1.14; it now offers the newest released version
 - the unit damping and the unit spring constant of the tether in the four `data/settings*.yaml` files were ignored, because the keys still had the old names `damping` and `c_spring`; the default values of KiteUtils, which are the same, were used instead. The keys are now `axial_damping` and `axial_stiffness`. Rename them in your own copies of these files, too, otherwise changes of these values have no effect
 
 ## KiteControllers v0.4.2 - 2026-10-24
