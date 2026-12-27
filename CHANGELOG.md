@@ -4,6 +4,9 @@
 ### Added
 - experimental support for Julia 1.14 (compat bounds, default manifest, `bin/create_sys_image` and a CI job on Linux that may fail without failing the workflow)
 
+### Fixed
+- the unit damping and the unit spring constant of the tether in the four `data/settings*.yaml` files were ignored, because the keys still had the old names `damping` and `c_spring`; the default values of KiteUtils, which are the same, were used instead. The keys are now `axial_damping` and `axial_stiffness`. Rename them in your own copies of these files, too, otherwise changes of these values have no effect
+
 ## KiteControllers v0.4.2 - 2026-10-24
 ### Changed
 - the plot functions of the examples (before `examples/plot_functions.jl` and `examples/plot_helpers.jl`) moved to the new local package KitePlots in `lib/KitePlots`, which is part of the system image. Defined in `Main`, they could not be stored in it: the first plot of a log, e.g. with the OK button next to `plot_main` in the autopilot, took about 20 s to compile, mostly for the very large log type. The system image has to be created again with `bin/create_sys_image`
