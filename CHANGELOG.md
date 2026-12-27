@@ -1,14 +1,17 @@
 # Changelog
 
-## Unreleased
+## KiteControllers v0.5.0 - 2026-12-27
 ### Added
+- the winch model in Matlab: `examples/autopilot_matlab.jl` runs the autopilot with the `MatlabMachine`, the folder `examples/matlab` contains the Matlab function, tests, a comparison of full power cycles and `winch_example.m`, which needs no Julia, and the documentation has a new page about it. The Julia scripts need Matlab R2020b or newer
+- option `--nosysimage` of `bin/run_julia`, to work on development versions of packages that are part of the system image
 - experimental support for Julia 1.14 (compat bounds, default manifest, `bin/create_sys_image` and a CI job on Linux that may fail without failing the workflow)
 
 ### Changed
 - the examples and tests need KiteModels 0.14, and the default manifests are updated to the latest package versions. In four flights of 1000 s each, the average reel-out power changed by less than 0.1 %
+- `bin/create_sys_image` can be called from any directory. If the active Julia version is not supported, it installs Julia 1.13 for the build and no longer changes the juliaup default; a version requested with `--version` that is not supported is an error
 
 ### Removed
-- support for Julia 1.12 (compat bounds, default manifest, `bin/create_sys_image`, `bin/autopilot` and the CI jobs); Julia 1.13 or newer is required
+- BREAKING: support for Julia 1.12 (compat bounds, default manifest, `bin/create_sys_image`, `bin/autopilot` and the CI jobs); Julia 1.13 or newer is required
 
 ### Fixed
 - `bin/install -i` did not find a supported Julia version that belongs to a juliaup channel with another name, e.g. `release` or `1.14+opt`, and offered to install the pre-release Julia 1.14; it now offers the newest released version
