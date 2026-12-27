@@ -4,6 +4,9 @@
 ### Added
 - experimental support for Julia 1.14 (compat bounds, default manifest, `bin/create_sys_image` and a CI job on Linux that may fail without failing the workflow)
 
+### Removed
+- support for Julia 1.12 (compat bounds, default manifest, `bin/create_sys_image`, `bin/autopilot` and the CI jobs); Julia 1.13 or newer is required
+
 ### Fixed
 - the unit damping and the unit spring constant of the tether in the four `data/settings*.yaml` files were ignored, because the keys still had the old names `damping` and `c_spring`; the default values of KiteUtils, which are the same, were used instead. The keys are now `axial_damping` and `axial_stiffness`. Rename them in your own copies of these files, too, otherwise changes of these values have no effect
 
