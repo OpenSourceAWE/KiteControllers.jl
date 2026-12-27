@@ -131,17 +131,19 @@ if [[ $julia_major == "1.1" ]]; then
 fi
 
 # If the Julia version is not supported, fail when the user requested it explicitly with
-# --version; otherwise install Julia 1.12 and use it for this build. The global juliaup default
+# --version; otherwise install Julia 1.13 and use it for this build. The global juliaup default
 # is not changed, and julia_major always matches the Julia that builds the image.
-if [[ $julia_major == "1.12" ]] || [[ $julia_major == "1.13" ]]; then
+if [[ $julia_major == "1.13" ]]; then
     echo "Supported Julia version found!"
+elif [[ $julia_major == "1.14" ]]; then
+    echo "Julia 1.14 is supported experimentally!"
 elif [[ -n "$_version_requested" ]]; then
-    echo "Error: Julia $julia_version (requested with --version) is not supported. Use 1.12 or 1.13." >&2
+    echo "Error: Julia $julia_version (requested with --version) is not supported. Use 1.13 or 1.14." >&2
     exit 1
 else
-    echo "The current Julia version is not supported, installing Julia 1.12!"
-    juliaup add 1.12
-    JULIA_CMD="julia +1.12"
+    echo "The current Julia version is not supported, installing Julia 1.13!"
+    juliaup add 1.13
+    JULIA_CMD="julia +1.13"
     julia_version=$($JULIA_CMD --version | awk '{print($3)}')
     julia_major=${julia_version:0:4}
 fi

@@ -211,7 +211,7 @@ if $interactive; then
         fi
     fi
 
-    # The global environment is the default one, e.g. ~/.julia/environments/v1.12
+    # The global environment is the default one, e.g. ~/.julia/environments/v1.13
     if ! julia --startup-file=no -e 'using Pkg; Pkg.activate(; io=devnull)
             exit(haskey(Pkg.project().dependencies, "Revise") ? 0 : 1)' &> /dev/null &&
             ask y "Install Revise in the global environment of Julia $(active_julia)?"; then
