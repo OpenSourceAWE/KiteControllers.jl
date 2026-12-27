@@ -5,7 +5,7 @@
 - experimental support for Julia 1.14 (compat bounds, default manifest, `bin/create_sys_image` and a CI job on Linux that may fail without failing the workflow)
 
 ### Changed
-- the examples and tests need KiteModels 0.14. In four flights of 1000 s each, the average reel-out power changed by less than 0.1 %
+- the examples and tests need KiteModels 0.14, and the default manifests are updated to the latest package versions. In four flights of 1000 s each, the average reel-out power changed by less than 0.1 %
 
 ### Removed
 - support for Julia 1.12 (compat bounds, default manifest, `bin/create_sys_image`, `bin/autopilot` and the CI jobs); Julia 1.13 or newer is required
