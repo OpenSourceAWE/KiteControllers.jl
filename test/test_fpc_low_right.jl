@@ -66,6 +66,8 @@ function simulate(integrator)
     # StructArray row access issues on undefined references.
     phi = sl.azimuth[I_START]
     beta = sl.elevation[I_START]
+    # In this old log azimuth, heading and course all have the opposite sign of today. Taken
+    # together they are the mirror image of the flight, which is what the attractor is made for.
     psi = wrap2pi(sl.heading[I_START])
     chi = wrap2pi(sl.course[I_START])
     v_a = sl.v_app[I_START]
@@ -80,7 +82,7 @@ function simulate(integrator)
             break
         end
         u_d = sl.depower[idx]
-        v_ro = sl.v_reelout[idx]
+        v_ro = sl.v_reelout[idx][1]
         KiteControllers.set_azimuth_elevation(fpca, phi, beta)
         omega = fpca._omega
         # println("omega: $omega")

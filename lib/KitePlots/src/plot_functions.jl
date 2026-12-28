@@ -62,7 +62,7 @@ function plot_control(log)
             fig="control", ysize=16, yzoom=0.7))
     sleep(0.05)
     display(plotx(sl.time, rad2deg.(sl.elevation), rad2deg.(sl.azimuth),
-                  -rad2deg.(wrap2pi.(sl.heading)), 100*sl.depower, 100*sl.steering,
+                  rad2deg.(wrap2pi.(sl.heading)), 100*sl.depower, 100*sl.steering,
                   rad2deg.(sl.var_07), sl.var_06, sl.sys_state, sl.cycle;
             ylabels=["elevation [°]", "azimuth [°]", "psi [°]", "depower [%]",
                      "steering [%]", "chi_set", "ndi_gain", "fpp_state", "cycle"],
@@ -75,8 +75,8 @@ end
 # ---------------------------------------------------------------------------
 function plot_control_II(log)
     sl = log.syslog
-    display(plotx(sl.time, rad2deg.(sl.azimuth), -rad2deg.(wrap2pi.(sl.heading)),
-                  100*sl.steering, sl.var_12, rad2deg.(sl.course .- pi),
+    display(plotx(sl.time, rad2deg.(sl.azimuth), rad2deg.(wrap2pi.(sl.heading)),
+                  100*sl.steering, sl.var_12, rad2deg.(wrap2pi.(sl.course)),
                   rad2deg.(sl.var_09), rad2deg.(sl.var_10), sl.var_06, sl.sys_state;
             ylabels=["azimuth [°]", "psi [°]", "steering [%]", "c2", "chi",
                      "psi_dot_set", "psi_dot", "ndi_gain", "fpp_state"],

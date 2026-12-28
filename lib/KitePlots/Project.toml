@@ -9,7 +9,7 @@ LaTeXStrings = "b964fa9f-0449-5b57-a5c2-d3ea65f4040f"
 MakieControlPlots = "6d616b69-6563-4f6e-8472-6f6c706c6f74"
 
 [compat]
-KiteUtils = "0.11.7, 0.12, 0.13"
+KiteUtils = "0.15"
 LaTeXStrings = "1.4"
 MakieControlPlots = "0.1.5"
 julia = "1.13, 1.14"

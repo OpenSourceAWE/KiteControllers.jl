@@ -71,7 +71,7 @@ function simulate(integrator)
                 KiteControllers.set_azimuth_elevation(fpca, phi, beta)
                 omega = fpca._omega
                 # println("omega: $omega")
-                on_est_sysstate(fpc, phi, beta, -psi, -chi, omega, v_a; u_d=u_d)
+                on_est_sysstate(fpc, phi, beta, psi, chi, omega, v_a; u_d=u_d)
                 steering = calc_steering(fpc, false)
             end
             on_timer(fpc)
