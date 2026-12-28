@@ -2,10 +2,33 @@
 
 ## Unreleased
 ### Changed
-- BREAKING: the flight path planner, the flight path controller and `SystemStateControl` take the heading and the course in the right-handed convention of KiteUtils after v0.14.2 and the KiteModels release that follows it: zero towards zenith, positive to the right as seen from the ground station, the opposite sign of before. Fed that convention, they fly the same figure of eight and park the same way as before. Code that passes its own heading or course to `on_new_systate`, `on_new_data` or `calc_steering(ssc; heading)` negates it.
+- BREAKING: the flight path planner, the flight path controller and `SystemStateControl` take the heading and the course in the right-handed convention of KiteUtils 0.15 and KiteModels 0.15: zero towards zenith, positive to the right as seen from the ground station, the opposite sign of before. Fed that convention, they fly the same figure of eight and park the same way as before. Code that passes its own heading or course to `on_new_systate`, `on_new_data` or `calc_steering(ssc; heading)` negates it.
 - BREAKING: `heading_upper_turn` in `FPPSettings` and in `data/fpp_settings*.yaml` is 25° instead of 335°: the upper turn ends once the heading lies between it and 180°. A settings file of your own that sets it takes 360° minus its old value.
-- the examples that compute the heading themselves call `calc_heading(kps)` of the KiteModels release that follows KiteUtils, which has no `neg_azimuth` keyword; they now steer on the geometric heading instead of one computed at the negated azimuth
+- the examples that compute the heading themselves call `calc_heading(kps)` of KiteModels 0.15, which has no `neg_azimuth` keyword; they now steer on the geometric heading instead of one computed at the negated azimuth
 - the parking controller of `examples/parking_controller.jl` takes the heading and its set value positive to the right and returns the steering of the kite model directly; its reference values are re-derived for that sign, and `test_calc_steering` passes again (its turn rate and steering references were stale)
+- KiteUtils 0.15, WinchControllers 0.6.7 and WinchModels 0.3.15 are required; the examples and the tests need KiteModels 0.15
+- `plot_control` and `plot_control_II` plot `psi` and `chi` with the sign of the log, so that they can be compared with `chi_set`. Logs written with KiteUtils 0.14 or older have the old sign and look mirrored; this includes the two logs in the folder `data`, see `data/README.md`
+
+### Fixed
+- `bin/install` updates only the General registry and no longer fails if another registry in the Julia depot, e.g. a private one, cannot be reached; if the update of General fails, it prints a warning and continues with the local copy
+
+## KiteControllers v0.5.0 - 2026-12-27
+### Added
+- the winch model in Matlab: `examples/autopilot_matlab.jl` runs the autopilot with the `MatlabMachine`, the folder `examples/matlab` contains the Matlab function, tests, a comparison of full power cycles and `winch_example.m`, which needs no Julia, and the documentation has a new page about it. The Julia scripts need Matlab R2020b or newer
+- option `--nosysimage` of `bin/run_julia`, to work on development versions of packages that are part of the system image
+- experimental support for Julia 1.14 (compat bounds, default manifest, `bin/create_sys_image` and a CI job on Linux that may fail without failing the workflow)
+
+### Changed
+- the examples and tests need KiteModels 0.14, and the default manifests are updated to the latest package versions. In four flights of 1000 s each, the average reel-out power changed by less than 0.1 %
+- `bin/create_sys_image` can be called from any directory. If the active Julia version is not supported, it installs Julia 1.13 for the build and no longer changes the juliaup default; a version requested with `--version` that is not supported is an error
+
+### Removed
+- BREAKING: support for Julia 1.12 (compat bounds, default manifest, `bin/create_sys_image`, `bin/autopilot` and the CI jobs); Julia 1.13 or newer is required
+
+### Fixed
+- `bin/install -i` did not find a supported Julia version that belongs to a juliaup channel with another name, e.g. `release` or `1.14+opt`, and offered to install the pre-release Julia 1.14; it now offers the newest released version
+- `bin/update_default_manifests` stopped with "no Julia 1.14 on this machine" if Julia 1.14 is only installed as juliaup channel `1.14+opt`; it now uses `<version>+opt` if there is no channel `<version>`
+- the unit damping and the unit spring constant of the tether in the four `data/settings*.yaml` files were ignored, because the keys still had the old names `damping` and `c_spring`; the default values of KiteUtils, which are the same, were used instead. The keys are now `axial_damping` and `axial_stiffness`. Rename them in your own copies of these files, too, otherwise changes of these values have no effect
 
 ## KiteControllers v0.4.2 - 2026-10-24
 ### Changed
