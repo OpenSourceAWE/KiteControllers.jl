@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+### Fixed
+- `bin/install` updates only the General registry and no longer fails if another registry in the Julia depot, e.g. a private one, cannot be reached; if the update of General fails, it prints a warning and continues with the local copy
+
 ## KiteControllers v0.5.0 - 2026-12-27
 ### Added
 - the winch model in Matlab: `examples/autopilot_matlab.jl` runs the autopilot with the `MatlabMachine`, the folder `examples/matlab` contains the Matlab function, tests, a comparison of full power cycles and `winch_example.m`, which needs no Julia, and the documentation has a new page about it. The Julia scripts need Matlab R2020b or newer
