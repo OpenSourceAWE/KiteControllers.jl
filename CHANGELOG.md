@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+### Changed
+- BREAKING: the flight path planner, the flight path controller and `SystemStateControl` take the heading and the course in the right-handed convention of KiteUtils 0.15 and KiteModels 0.15: zero towards zenith, positive to the right as seen from the ground station, the opposite sign of before. Fed that convention, they fly the same figure of eight and park the same way as before. Code that passes its own heading or course to `on_new_systate`, `on_new_data` or `calc_steering(ssc; heading)` negates it.
+- BREAKING: `heading_upper_turn` in `FPPSettings` and in `data/fpp_settings*.yaml` is 25° instead of 335°: the upper turn ends once the heading lies between it and 180°. A settings file of your own that sets it takes 360° minus its old value.
+- the examples that compute the heading themselves call `calc_heading(kps)` of KiteModels 0.15, which has no `neg_azimuth` keyword; they now steer on the geometric heading instead of one computed at the negated azimuth
+- the parking controller of `examples/parking_controller.jl` takes the heading and its set value positive to the right and returns the steering of the kite model directly; its reference values are re-derived for that sign, and `test_calc_steering` passes again (its turn rate and steering references were stale)
+- KiteUtils 0.15, WinchControllers 0.6.7 and WinchModels 0.3.15 are required; the examples and the tests need KiteModels 0.15
+- `plot_control` and `plot_control_II` plot `psi` and `chi` with the sign of the log, so that they can be compared with `chi_set`. Logs written with KiteUtils 0.14 or older have the old sign and look mirrored; this includes the two logs in the folder `data`, see `data/README.md`
+
 ### Fixed
 - `bin/install` updates only the General registry and no longer fails if another registry in the Julia depot, e.g. a private one, cannot be reached; if the update of General fails, it prints a warning and continues with the local copy
 

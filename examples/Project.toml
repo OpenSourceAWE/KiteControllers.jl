@@ -27,9 +27,9 @@ KitePlots = {path = "../lib/KitePlots"}
 
 [compat]
 Joysticks = "0.1.4"
-KiteModels = "0.14"
-KitePodModels = "0.4.0"
-KiteViewers = "0.7"
+KiteModels = "0.15"
+KitePodModels = "0.4.4"
+KiteViewers = "0.7.2"
 LaTeXStrings = "1.4"
 MakieControlPlots = "0.1.5"
 NativeFileDialog = "0.2.1"

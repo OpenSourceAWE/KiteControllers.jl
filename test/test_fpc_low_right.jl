@@ -66,6 +66,8 @@ function simulate(integrator)
     # StructArray row access issues on undefined references.
     phi = sl.azimuth[I_START]
     beta = sl.elevation[I_START]
+    # In this old log azimuth, heading and course all have the opposite sign of today. Taken
+    # together they are the mirror image of the flight, which is what the attractor is made for.
     psi = wrap2pi(sl.heading[I_START])
     chi = wrap2pi(sl.course[I_START])
     v_a = sl.v_app[I_START]
@@ -80,7 +82,7 @@ function simulate(integrator)
             break
         end
         u_d = sl.depower[idx]
-        v_ro = sl.v_reelout[idx]
+        v_ro = sl.v_reelout[idx][1]
         KiteControllers.set_azimuth_elevation(fpca, phi, beta)
         omega = fpca._omega
         # println("omega: $omega")
@@ -88,7 +90,7 @@ function simulate(integrator)
             println("phi: ", rad2deg(phi))
             last_phi_printed = phi
         end
-        on_est_sysstate(fpc, phi, beta, -psi, -chi, omega, v_a; u_d=u_d)
+        on_est_sysstate(fpc, phi, beta, psi, chi, omega, v_a; u_d=u_d)
         steering = calc_steering(fpc, true)
         on_timer(fpc)
         set_depower_steering(kps4.kcu, u_d, steering)
@@ -125,6 +127,7 @@ KiteControllers.save_log(logger, "tmp")
 lg = KiteControllers.load_log("tmp")
 sl = lg.syslog
 psi = rad2deg.(wrap2pi.(sl.heading))
-plotx(sl.time, rad2deg.(sl.azimuth), rad2deg.(sl.elevation), sl.steering, sl.v_reelout, sl.var_06, rad2deg.(sl.var_07), -psi,
-      ylabels=["azimuth", "elevation", "steering", "v_reelout", "ndi_gain", "chi_set", "-psi"], 
+plotx(sl.time, rad2deg.(sl.azimuth), rad2deg.(sl.elevation), sl.steering, sl.v_reelout,
+      sl.var_06, rad2deg.(sl.var_07), psi,
+      ylabels=["azimuth", "elevation", "steering", "v_reelout", "ndi_gain", "chi_set", "psi"], 
       fig="fpc_low_right")
