@@ -19,12 +19,9 @@ using KiteControllers, KiteModels, LaTeXStrings, MakieControlPlots, NativeFileDi
 using LinearAlgebra, Printf
 using KiteViewers: Viewer3D
 using KitePlots: force, v_reelout
-import KiteViewers.GLMakie
-import KiteViewers.GLMakie.GLFW
 using FFMPEG_jll
 
 PROJECT = read_project()
-GLMakie.activate!(title = PROJECT)
 const OUTPUT_DIR::String = "output"
 mkpath(OUTPUT_DIR)
 @assert isdir(OUTPUT_DIR)
@@ -80,9 +77,9 @@ app.next_max_time = app.max_time
 # the viewer, once init(app; init_viewer=true) has created it, and its menus, text box
 # and OK button, which exist because it is created with menus=true
 viewer() = app.viewer::Viewer3D
-viewer_menu(name::Symbol) = getproperty(viewer(), name)::GLMakie.Menu
-viewer_t_sim() = viewer().t_sim::GLMakie.Textbox
-viewer_btn_OK() = viewer().btn_OK::GLMakie.Button
+viewer_menu(name::Symbol) = something(getproperty(viewer(), name))
+viewer_t_sim() = something(viewer().t_sim)
+viewer_btn_OK() = something(viewer().btn_OK)
 
 function init(app::KiteApp; init_viewer=false)
     app.max_time = app.next_max_time
@@ -144,6 +141,7 @@ DEFAULT_TOLERANCE = 3
 # end of user parameter section #
 
 init(app; init_viewer=true)
+set_title!(viewer(), PROJECT)
 bring_viewer_to_front()
 
 # stop with a clear message if the initial steady state could not be found
@@ -433,36 +431,21 @@ include("stats.jl")
 include("yaml_utils.jl")
 
 function show_stats(stats::Stats)
-    HEIGHT = 440
-    UPPER_BORDER = 20
-    fig  = GLMakie.Figure(size = (400, HEIGHT))
-    font = if Sys.islinux()
-        # sudo apt install ttf-bitstream-vera
-        lin_font = "/usr/share/fonts/truetype/ttf-bitstream-vera/VeraMono.ttf"
-        isfile(lin_font) ? lin_font : "/usr/share/fonts/truetype/freefont/FreeMono.ttf"
-    else
-        "Courier New"
-    end
-    function print(lbl::String, value::String; line, font=font)
-        GLMakie.text!(fig.scene, 20, HEIGHT-UPPER_BORDER-line*32; text=lbl, fontsize = 24, space=:pixel)
-        GLMakie.text!(fig.scene, 250, HEIGHT-UPPER_BORDER-line*32; text=value, fontsize = 24, font, space=:pixel)
-        line +=1    
-    end
-    line = print("energy:       ", @sprintf("%5.0f Wh", stats.e_mech); line = 1)
-    line = print("average power:", @sprintf("%5.0f  W", stats.av_power); line)
-    line = print("peak power:", @sprintf("%5.0f  W", stats.peak_power); line)
-    line = print("min force:    ", @sprintf("%5.0f  N", stats.min_force); line)
-    line = print("max force:    ", @sprintf("%5.0f  N", stats.max_force); line)
-    line = print("min height:   ", @sprintf("%5.0f  m", stats.min_height); line)
-    line = print("max height:   ", @sprintf("%5.0f  m", stats.max_height); line)
-    line = print("min elevation:", @sprintf("%5.1f  °", stats.min_elevation); line)
-    line = print("max elev_ro:  ", @sprintf("%5.1f  °", stats.max_elev_ro); line)
-    line = print("min az_ro:    ", @sprintf("%5.1f  °", stats.min_az_ro); line)
-    line = print("max az_ro:    ", @sprintf("%5.1f  °", stats.max_az_ro); line)
-    line = print("cycles:       ", @sprintf("%5d   ", stats.cycles); line)
-    print("turb. int.:   ", @sprintf("%5.1f  %%", stats.ti); line)
-
-    display(GLMakie.Screen(), fig)
+    show_table("Statistics", [
+        "energy:" => @sprintf("%5.0f Wh", stats.e_mech),
+        "average power:" => @sprintf("%5.0f  W", stats.av_power),
+        "peak power:" => @sprintf("%5.0f  W", stats.peak_power),
+        "min force:" => @sprintf("%5.0f  N", stats.min_force),
+        "max force:" => @sprintf("%5.0f  N", stats.max_force),
+        "min height:" => @sprintf("%5.0f  m", stats.min_height),
+        "max height:" => @sprintf("%5.0f  m", stats.max_height),
+        "min elevation:" => @sprintf("%5.1f  °", stats.min_elevation),
+        "max elev_ro:" => @sprintf("%5.1f  °", stats.max_elev_ro),
+        "min az_ro:" => @sprintf("%5.1f  °", stats.min_az_ro),
+        "max az_ro:" => @sprintf("%5.1f  °", stats.max_az_ro),
+        "cycles:" => @sprintf("%5d   ", stats.cycles),
+        "turb. int.:" => @sprintf("%5.1f  %%", stats.ti),
+    ])
     nothing
 end
 
@@ -567,7 +550,7 @@ on(viewer_menu(:menu_project).i_selected) do _
             filename = fetch(Threads.@spawn pick_file("data"; filterlist="yml"))
             if filename != ""
                 PROJECT = basename(filename)
-                GLFW.SetWindowTitle(viewer().screen.glscreen, PROJECT)
+                set_title!(viewer(), PROJECT)
                 lines = readfile(joinpath(KiteControllers.KiteUtils.get_data_path(), "gui.yaml"))
                 lines = change_value(lines, "project:", PROJECT)
                 writefile(lines, joinpath(KiteControllers.KiteUtils.get_data_path(), "gui.yaml"))
@@ -609,7 +592,8 @@ if @isdefined __PRECOMPILE__
     sleep(0.1)   
 end
 stop_()
-KiteViewers.GLMakie.closeall()
+close("all") # the plots
+close(viewer())
 
 GC.enable(true)
 if CREATE_VIDEO
