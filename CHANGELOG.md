@@ -2,8 +2,8 @@
 
 ## Unreleased
 ### Changed
-- the examples and the tests need KiteViewers 0.8, which shows the heading and the course from -180° to 180°; the default manifests are updated
-- `autopilot.jl`, `minipilot.jl` and `minipilot_12.jl` do not use Makie directly any more, so they also run with `KiteViewersClient`, which draws in a separate process. They need KiteViewers 0.8.1
+- the examples and the tests need KiteViewers 0.8.1, which shows the heading and the course from -180° to 180°; the default manifests are updated
+- `autopilot.jl`, `minipilot.jl` and `minipilot_12.jl` do not use Makie directly any more, so they also run with `KiteViewersClient`, which draws in a separate process.
 
 ## KiteControllers v0.6.0 - 2026-12-29
 ### Changed
