@@ -101,6 +101,21 @@ try
         end
     end
 
+    @testset "FPPSettings rejects heading_upper_turn of the old convention" begin
+        mktempdir() do tmpdir
+            write(joinpath(tmpdir, "system.yaml"), "system:\n    fpp_settings: \"fpp_settings.yaml\"\n")
+            write(joinpath(tmpdir, "fpp_settings.yaml"), "fpp_settings:\n    heading_upper_turn: 335.0\n")
+            old_project = KiteUtils.PROJECT
+            try
+                KiteUtils.set_data_path(tmpdir)
+                KiteUtils.PROJECT = "system.yaml"
+                @test_throws "use 360° minus the old value, 25.0°" FPPSettings(true)
+            finally
+                KiteUtils.PROJECT = old_project
+            end
+        end
+    end
+
     @testset "save_corr rewrites corr_vec and preserves other settings" begin
         mktempdir() do tmpdir
             open(joinpath(tmpdir, "system.yaml"), "w") do f
