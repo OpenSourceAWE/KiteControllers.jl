@@ -166,6 +166,6 @@ end
 
 play(PARKING, false)
 stop_()
-KiteViewers.GLMakie.closeall()
+close(viewer)
 
 GC.enable(true)
