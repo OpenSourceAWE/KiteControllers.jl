@@ -6,7 +6,8 @@
 # Use test/test_installation2 to test the registered version instead.
 #
 # Result on a desktop PC with an AMD Ryzen 9 7950X (2026-10-25), measured with "time test/test_installation":
-# real    4m30.849s
+# real    4m30.849s Julia 1.13
+# real    3m8.449s  Julia 1.14
 
 rm -rf /tmp/testdepot
 mkdir /tmp/testdepot
