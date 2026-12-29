@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+### Changed
+- the examples and the tests need KiteViewers 0.8, which shows the heading and the course from -180° to 180°; the default manifests are updated
+
 ## KiteControllers v0.6.0 - 2026-12-29
 ### Changed
 - BREAKING: the flight path planner, the flight path controller and `SystemStateControl` take the heading and the course in the right-handed convention of KiteUtils 0.15 and KiteModels 0.15: zero towards zenith, positive to the right as seen from the ground station, the opposite sign of before. Fed that convention, they fly the same figure of eight and park the same way as before. Code that passes its own heading or course to `on_new_systate`, `on_new_data` or `calc_steering(ssc; heading)` negates it.
