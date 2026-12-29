@@ -433,18 +433,18 @@ include("yaml_utils.jl")
 function show_stats(stats::Stats)
     show_table("Statistics", [
         "energy:" => @sprintf("%5.0f Wh", stats.e_mech),
-        "average power:" => @sprintf("%5.0f  W", stats.av_power),
-        "peak power:" => @sprintf("%5.0f  W", stats.peak_power),
-        "min force:" => @sprintf("%5.0f  N", stats.min_force),
-        "max force:" => @sprintf("%5.0f  N", stats.max_force),
-        "min height:" => @sprintf("%5.0f  m", stats.min_height),
-        "max height:" => @sprintf("%5.0f  m", stats.max_height),
-        "min elevation:" => @sprintf("%5.1f  °", stats.min_elevation),
-        "max elev_ro:" => @sprintf("%5.1f  °", stats.max_elev_ro),
-        "min az_ro:" => @sprintf("%5.1f  °", stats.min_az_ro),
-        "max az_ro:" => @sprintf("%5.1f  °", stats.max_az_ro),
-        "cycles:" => @sprintf("%5d   ", stats.cycles),
-        "turb. int.:" => @sprintf("%5.1f  %%", stats.ti),
+        "average power:" => @sprintf("%5.0f W", stats.av_power),
+        "peak power:" => @sprintf("%5.0f W", stats.peak_power),
+        "min force:" => @sprintf("%5.0f N", stats.min_force),
+        "max force:" => @sprintf("%5.0f N", stats.max_force),
+        "min height:" => @sprintf("%5.0f m", stats.min_height),
+        "max height:" => @sprintf("%5.0f m", stats.max_height),
+        "min elevation:" => @sprintf("%5.1f °", stats.min_elevation),
+        "max elev_ro:" => @sprintf("%5.1f °", stats.max_elev_ro),
+        "min az_ro:" => @sprintf("%5.1f °", stats.min_az_ro),
+        "max az_ro:" => @sprintf("%5.1f °", stats.max_az_ro),
+        "cycles:" => @sprintf("%5d", stats.cycles),
+        "turb. int.:" => @sprintf("%5.1f %%", stats.ti),
     ])
     nothing
 end
