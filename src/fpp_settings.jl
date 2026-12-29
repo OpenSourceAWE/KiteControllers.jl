@@ -21,7 +21,7 @@ Construct with `FPPSettings(true)` to auto-load from disk, or `FPPSettings()` fo
 - `heading_offset_int::Float64`: heading lead angle for the turn around the intermediate point [°].
 - `heading_offset_high::Float64`: heading lead angle for elevation angles > 47.5° [°].
 - `heading_offset_up::Float64`: heading lead angle before finishing the up-turn [°].
-- `heading_upper_turn::Float64`: heading above which the upper turn ends [°].
+- `heading_upper_turn::Float64`: heading above which the upper turn ends [°], at most 180°.
 - `k_factor::Float64`: scaling factor for the attractor distance.
 - `timeout::Float64`: maximum number of time steps allowed in a single planner state before a forced transition.
 - `corr_vec::Vector{Float64}`: elevation-angle correction look-up table (12 entries).
@@ -70,6 +70,11 @@ function update(fpps::FPPSettings)
     dict = YAML.load_file(config_file)
     sec_dict = Dict(Symbol(k) => v for (k, v) in dict["fpp_settings"])
     StructTypes.constructfrom!(fpps, sec_dict)
+    if fpps.heading_upper_turn > 180
+        error("heading_upper_turn is $(fpps.heading_upper_turn)° in $config_file, but has to be at most 180°. " *
+              "Since KiteControllers 0.6 the heading is positive to the right: use 360° minus the old value, " *
+              "$(360 - fpps.heading_upper_turn)°.")
+    end
     default_len = length(FPPSettings().corr_vec)
     if length(fpps.corr_vec) < default_len
         append!(fpps.corr_vec, zeros(default_len - length(fpps.corr_vec)))
